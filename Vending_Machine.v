@@ -1,4 +1,4 @@
-module EC61(in,op,rst,clk);
+module Vending_Machine(in,op,rst,clk);
 input rst,clk;
 input  [2:0]in;
 output op;
