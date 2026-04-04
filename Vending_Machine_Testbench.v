@@ -1,4 +1,4 @@
-module EC61_tb();
+module Vending_Machine_Testbench();
 reg rst,clk;
 reg  [2:0]in;
 wire op;
