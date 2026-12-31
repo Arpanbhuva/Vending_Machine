@@ -33,6 +33,30 @@ Each cell shows **next credit / op** immediately after the rising edge.
 
 **Idle behavior matters.** From a legal state, unrecognized inputs including `000` preserve both registers. If a purchase is followed by idle cycles, `op` stays high. It is therefore unsafe to assume a one-cycle pulse. An illegal internal state recovers to zero credit with `op = 0` on the next rising edge.
 
+## FSM diagram
+
+Each state S0 through S4 represents the remaining credit. Labels show **coin / dispense output**. Asserting reset from any state immediately returns the controller to S0 and clears `op`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> S0
+    S0 --> S1 : 1 / 0
+    S0 --> S2 : 2 / 0
+    S0 --> S0 : 5 / 1
+    S1 --> S2 : 1 / 0
+    S1 --> S3 : 2 / 0
+    S1 --> S1 : 5 / 1
+    S2 --> S3 : 1 / 0
+    S2 --> S4 : 2 / 0
+    S2 --> S2 : 5 / 1
+    S3 --> S4 : 1 / 0
+    S3 --> S0 : 2 / 1
+    S3 --> S3 : 5 / 1
+    S4 --> S0 : 1 / 1
+    S4 --> S1 : 2 / 1
+    S4 --> S4 : 5 / 1
+```
+
 ## Worked transaction
 
 Start with reset asserted, then release it before the first coin. The table gives expected RTL behavior.
