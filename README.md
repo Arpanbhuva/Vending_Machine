@@ -71,39 +71,33 @@ Start with reset asserted, then release it before the first coin. The table give
 
 ## Run an RTL simulation
 
-The supplied testbench instantiates `EC61`, while the design declares `Vending_Machine`. The commands below use Icarus Verilog and create a corrected simulation copy in a temporary directory. The tracked sources stay unchanged.
+The testbench instantiates `Vending_Machine` as `uut`. Compile both files directly with Icarus Verilog.
 
 ```bash
 git clone https://github.com/Arpanbhuva/Vending_Machine.git
 cd Vending_Machine
-work=$(mktemp -d)
-sed 's/EC61 uut/Vending_Machine uut/' Vending_Machine_Testbench.v > "$work/tb.v"
-cat > "$work/trace.v" <<'VERILOG'
-module trace;
-  Vending_Machine_Testbench tb();
-  initial begin
-    $dumpfile("vending.vcd");
-    $dumpvars(0, trace);
-    $monitor("t=%0t rst=%b clk=%b in=%b credit=%b op=%b",
-             $time, tb.rst, tb.clk, tb.in, tb.uut.state, tb.op);
-  end
-endmodule
-VERILOG
-iverilog -g2012 -s trace -o "$work/sim" Vending_Machine.v "$work/tb.v" "$work/trace.v"
-vvp "$work/sim"
+iverilog -g2012 -s Vending_Machine_Testbench -o vending_sim Vending_Machine.v Vending_Machine_Testbench.v
+vvp vending_sim
 ```
 
-Open `vending.vcd` in GTKWave. Inspect `trace.tb.uut.state` for the actual credit. The separate `state` register declared in the testbench is undriven.
+The testbench runs silently. It contains no console reporting or waveform dump commands.
 
-For a GUI simulator, replace the instance in the testbench with the following line and select `Vending_Machine_Testbench` as the simulation top.
+To inspect waveforms in a GUI simulator, select `Vending_Machine_Testbench` as the simulation top. Add `clk`, `rst`, `in`, `op` and `uut.state` to the waveform viewer. The separate testbench register `state` is undriven.
+
+For GTKWave, add this block inside the testbench before `endmodule`, then recompile and rerun the simulation.
 
 ```verilog
-Vending_Machine uut (.in(in), .op(op), .rst(rst), .clk(clk));
+initial begin
+    $dumpfile("vending.vcd");
+    $dumpvars(0, Vending_Machine_Testbench);
+end
 ```
+
+Open the trace with `gtkwave vending.vcd`.
 
 ## Verification scope
 
-The supplied testbench manually toggles the clock at uneven intervals and applies directed stimulus. It has no automated result checks. Reset release and some input changes coincide with rising edges, which can cause simulation races. The module-name correction resolves elaboration only.
+The supplied testbench manually toggles the clock at uneven intervals and applies directed stimulus. It has no automated result checks. Reset release and some input changes coincide with rising edges, which can cause simulation races.
 
 For repeatable tests, drive inputs on falling edges and inspect the registered outputs after each rising edge settles. Check all 15 valid transitions above, idle after a dispense, repeated coin codes and asynchronous reset with credit remaining.
 
