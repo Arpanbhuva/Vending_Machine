@@ -3,7 +3,7 @@ reg rst,clk;
 reg  [2:0]in;
 wire op;
 reg [2:0]state;
-EC61 uut(in,op,rst,clk);
+Vending_Machine uut(in,op,rst,clk);
 initial
 begin
 rst = 1'b1;
